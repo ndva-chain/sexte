@@ -24,6 +24,7 @@ Owner: Goy, solo builder in France, casual French, wants action over questions.
 - `contracts/script/Deploy.s.sol` deploys both.
 - `agent/` viem v2 SDK (`Sexte` class, build* for unsigned txs, nextSteps, explainRevert) and MCP server (`src/mcp.ts`).
 - `scripts/abi.sh` refreshes `agent/src/abi.ts` after contract changes.
+- `site/api/ai.js` Sexte AI. Reads `GROQ_API_KEY` or `XAI_API_KEY`, Groq first; `GET /api/ai` reports which provider is live.
 
 ## Commands
 

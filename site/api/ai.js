@@ -1,9 +1,14 @@
-// Sexte AI: Grok (xAI) turns a plain-language request into a draft deal for the app.
-// Runs as a Vercel Function. Set XAI_API_KEY (and optionally XAI_MODEL) in the Vercel project settings.
+// Sexte AI turns a plain-language request into a draft deal for the app.
+// Runs as a Vercel Function. Set GROQ_API_KEY or XAI_API_KEY in the Vercel project
+// settings; whichever is present picks the provider, Groq first.
 // The key never reaches the browser; the browser only ever sees the draft and the reply.
 
-const MODEL = process.env.XAI_MODEL || "grok-4.7";
-const ENDPOINT = "https://api.x.ai/v1/chat/completions";
+const PROVIDER = process.env.GROQ_API_KEY
+  ? { name: "Groq", key: process.env.GROQ_API_KEY, endpoint: "https://api.groq.com/openai/v1/chat/completions", model: process.env.GROQ_MODEL || "openai/gpt-oss-120b" }
+  : { name: "Grok", key: process.env.XAI_API_KEY, endpoint: "https://api.x.ai/v1/chat/completions", model: process.env.XAI_MODEL || "grok-4.7" };
+
+const MODEL = PROVIDER.model;
+const ENDPOINT = PROVIDER.endpoint;
 const MAX_MSG = 1200, MAX_TURNS = 12, PER_MIN = 12;
 const BLOCKS = ["escrow", "swap", "schedule", "split", "stream", "milestones"];
 const hits = new Map(); // best-effort per-instance rate limit
@@ -74,8 +79,8 @@ export function parseModel(text) {
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 
 export async function POST(request) {
-  const key = process.env.XAI_API_KEY;
-  if (!key) return json({ error: "Sexte AI is not configured yet (XAI_API_KEY missing)." }, 503);
+  const key = PROVIDER.key;
+  if (!key) return json({ error: "Sexte AI is not configured yet (set GROQ_API_KEY or XAI_API_KEY)." }, 503);
 
   const ip = (request.headers.get("x-forwarded-for") || "anon").split(",")[0].trim();
   const now = Date.now(), list = (hits.get(ip) || []).filter((t) => now - t < 60000);
@@ -96,14 +101,14 @@ export async function POST(request) {
   try {
     let r = await call({ ...payload, response_format: { type: "json_object" } });
     if (r.status === 400) r = await call(payload); // older models may not take response_format
-    if (!r.ok) return json({ error: `Grok is unavailable right now (${r.status}).` }, 502);
+    if (!r.ok) return json({ error: `${PROVIDER.name} is unavailable right now (${r.status}).` }, 502);
     const data = await r.json();
     return json(parseModel(data?.choices?.[0]?.message?.content));
   } catch {
-    return json({ error: "Grok did not answer in time, try again." }, 504);
+    return json({ error: `${PROVIDER.name} did not answer in time, try again.` }, 504);
   }
 }
 
 export function GET() {
-  return json({ ok: true, configured: !!process.env.XAI_API_KEY, model: MODEL });
+  return json({ ok: true, configured: !!PROVIDER.key, provider: PROVIDER.name, model: MODEL });
 }
