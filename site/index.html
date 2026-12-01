@@ -376,6 +376,7 @@ dl.info dd{margin:0;word-break:break-all;font-family:var(--mono);font-size:13px}
 .out a{color:var(--acc-d)}
 #toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;z-index:200;background:var(--ink);color:var(--paper);padding:10px 16px;font:500 13px var(--mono);border:1.5px solid var(--acc);transition:opacity .3s,transform .3s;pointer-events:none;max-width:90vw}
 #toast.on{opacity:1;transform:translate(-50%,0)}
+#toast{color:#f3e9d6!important}
 
 /* ---------- dark Elysium theme ---------- */
 #boot,.ticker,.log,.dark-sec,.doc pre,#toast{background:var(--deep)}
@@ -2154,7 +2155,7 @@ document.querySelectorAll("#netSeg button").forEach((b) =>
 $("#appAdd").addEventListener("click", () => window.SEXTE.addChain(S.net, provider()));
 $("#deployBtn").addEventListener("click", deploy);
 $("#useAddrBtn").addEventListener("click", useAddresses);
-$("#lkBtn").addEventListener("click", load);
+$("#lkBtn").addEventListener("click", () => load());
 $("#lkId").addEventListener("keydown", (e) => e.key === "Enter" && load());
 renderTabs();
 renderForm();
