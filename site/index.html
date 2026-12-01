@@ -1947,7 +1947,12 @@ const need = (a, name) => {
 
 async function submit() {
   const out = $("#xOut");
-  if (!ready()) return (out.textContent = "Deploy Sexte on this network first (panel above).");
+  if (!ready()) {
+    out.textContent = "Deploy Sexte on this network first (panel above).";
+    toast("Sexte is not deployed on " + net().name);
+    out.scrollIntoView({ behavior: "smooth", block: "center" });
+    return;
+  }
   try {
     const x = await ensure();
     const A = addrs();
@@ -2018,7 +2023,10 @@ async function submit() {
     $("#lkId").value = String(id);
     load();
   } catch (e) {
-    out.innerHTML = `<span class="bad">Failed:</span> ${esc(explain(e))}`;
+    const why = explain(e);
+    out.innerHTML = `<span class="bad">Failed:</span> ${esc(why)}`;
+    toast(why.slice(0, 90));
+    out.scrollIntoView({ behavior: "smooth", block: "center" });
   }
 }
 
