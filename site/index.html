@@ -996,7 +996,7 @@ window.SEXTE = { CONFIG };
   );
 
   // ---------- add network ----------
-  window.SEXTE.addChain = async (net, eth = window.ethereum) => {
+  window.SEXTE.addChain = async (net, eth = window.SEXTE.provider?.() || window.ethereum) => {
     if (!eth) return toast("No wallet found. Install Rabby or MetaMask.");
     const c = CONFIG.networks[net];
     try {
@@ -1006,7 +1006,8 @@ window.SEXTE = { CONFIG };
       });
       toast(c.name + " added");
     } catch (e) {
-      toast("Wallet: " + (e?.message || "cancelled").slice(0, 70));
+      const m = (e?.message || "cancelled").slice(0, 80);
+      toast(/unsupported|not support|unrecognized/i.test(m) ? "This wallet cannot add a custom network. Use MetaMask or Rabby." : "Wallet: " + m);
     }
   };
   $$("[data-addnet]").forEach((b) => b.addEventListener("click", () => window.SEXTE.addChain(b.dataset.addnet)));
@@ -1652,6 +1653,7 @@ const KNOWN = [
 const LS = "sexte.wallet";
 const isMobile = () => matchMedia("(pointer:coarse)").matches && !providers.length && !window.ethereum;
 const provider = () => S.eth || providers[0]?.provider || window.ethereum;
+window.SEXTE.provider = provider;
 
 function modal() {
   let m = document.getElementById("wModal");
