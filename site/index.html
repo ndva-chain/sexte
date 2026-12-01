@@ -827,7 +827,7 @@ await sexte.release(id);</code></pre>
   <span class="label">Sexte app</span>
   <h1 class="d2" style="margin-top:16px">Open a deal. <em>Settle it.</em></h1>
   <div class="appbar panel">
-    <div class="seg" id="netSeg"><button data-net="testnet" class="on" type="button">Testnet</button><button data-net="mainnet" type="button">Mainnet</button></div>
+    <div class="seg" id="netSeg"><button data-net="testnet" type="button">Testnet</button><button data-net="mainnet" class="on" type="button">Mainnet</button></div>
     <span class="s" id="appStatus">Wallet not connected</span>
     <div style="display:flex;gap:8px"><button class="btn sm" id="appAdd" type="button">Add network</button><button class="btn sky sm" id="appConnect" type="button" data-wallet>Connect wallet</button></div>
   </div>
@@ -862,7 +862,7 @@ await sexte.release(id);</code></pre>
     <div><h5>Social</h5><a data-link="x" href="https://x.com/" target="_blank" rel="noopener">X</a><a href="https://elysium.kinetiq.xyz/explorer" target="_blank" rel="noopener">Explorer</a><a href="https://testnet.elysium.kinetiq.xyz/faucet" target="_blank" rel="noopener">Testnet faucet</a></div>
   </div>
   <div class="ca-foot" data-ca-box><span class="ca-l">CA</span><code class="ca-v" data-ca>revealed at launch</code><button class="ca-cp" type="button" data-ca-copy hidden>Copy</button></div>
-  <div class="foot-b"><span>© 2026 Sexte · MIT</span><span>Testnet · not audited · not affiliated with Kinetiq</span></div>
+  <div class="foot-b"><span>© 2026 Sexte · MIT</span><span>Not audited · not affiliated with Kinetiq</span></div>
 </footer>
 <div id="toast" role="status" aria-live="polite"></div>
 
@@ -1611,7 +1611,7 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 let v = null;
 const viem = async () => (v ||= await import("https://cdn.jsdelivr.net/npm/viem@2.21.55/+esm"));
 
-const S = { net: "testnet", eth: null, account: null, chainId: null, wallet: null, pubs: {}, tab: "escrow" };
+const S = { net: "mainnet", eth: null, account: null, chainId: null, wallet: null, pubs: {}, tab: "escrow" };
 const net = () => CONFIG.networks[S.net];
 const addrs = () => window.SEXTE.addresses(S.net);
 const ready = () => isAddr(addrs().escrow) && isAddr(addrs().blocks);
