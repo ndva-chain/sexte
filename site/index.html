@@ -1924,8 +1924,11 @@ function renderForm() {
 const val = (id) => ($("#" + id)?.value || "").trim();
 const now = () => Math.floor(Date.now() / 1000);
 async function tokenInfo(x, token) {
-  if (!token) return { addr: ZERO, dec: 18 };
-  if (!isAddr(token)) throw new Error("token is not an address");
+  // People type the gas token's name here, which is the same as leaving it empty.
+  const t = (token || "").trim();
+  if (!t || /^(hype|native|eth)$/i.test(t) || t === ZERO) return { addr: ZERO, dec: 18 };
+  if (!isAddr(t)) throw new Error("Token must be empty for HYPE, or an ERC-20 address starting with 0x");
+  token = t;
   const dec = Number(await (await pub()).readContract({ address: token, abi: x.erc20Abi, functionName: "decimals" }));
   return { addr: x.getAddress(token), dec };
 }
@@ -1991,8 +1994,15 @@ async function submit() {
       const amount = parse(x, val("xAmount"), tk.dec, "amount");
       const rows = val("xSplit").split("\n").map((l) => l.trim()).filter(Boolean).map((l) => l.split(/[,;\s]+/));
       const to = rows.map((r) => x.getAddress(need(r[0], "recipient")));
-      const shares = rows.map((r) => Math.round(Number(r[1]) * 100));
-      if (shares.reduce((a, b) => a + b, 0) !== 10000) throw new Error("percentages must add up to 100");
+      const shares = rows.map((r, i) => {
+        const n = Number(r[1]);
+        if (r[1] === undefined || !Number.isFinite(n) || n <= 0) {
+          throw new Error(`line ${i + 1} has no percent. Write one wallet per line as "0xaddress, 60"`);
+        }
+        return Math.round(n * 100);
+      });
+      const sum = shares.reduce((a, b) => a + b, 0);
+      if (sum !== 10000) throw new Error(`percentages add up to ${sum / 100}, they must make 100`);
       await approveIfNeeded(x, out, tk.addr, A.blocks, amount);
       res = await run(out, "Split", () => S.wallet.writeContract({ address: A.blocks, abi: C.SexteBlocks.abi, functionName: "split", args: [tk.addr, amount, to, shares, terms], value: valueIf(amount) }));
       out.innerHTML = `<span class="ok">Paid ${to.length} wallets.</span> ${txLink(res.hash)}`;
